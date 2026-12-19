@@ -1,6 +1,8 @@
 # CanvasTTY Environments
 
-> **Requires the CanvasTTY core with plugin API v2** (plugin services, launch contributors, session environments, decision hooks, plugin tools and card actions, and the environment `keeps` declaration): the upcoming release after 1.7.0. CanvasTTY 1.7.0 and earlier do not have these extension points, so installing it there fails the manifest check.
+> **Development build.** For regular installation, use the [main repository](https://github.com/BIackFIame/canvastty-plugin-environments).
+
+> **Requires the CanvasTTY core with plugin API v2** (plugin services, launch contributors, session environments, decision hooks, plugin tools and card actions, and the environment `keeps` declaration): the combined development core. This build is incompatible with 1.8.x. CanvasTTY 1.7.0 and earlier do not have these extension points, so installing it there fails the manifest check.
 
 A CanvasTTY plugin (manifest apiVersion 2) that decides **where a card runs** and brings the work home.
 [Русская версия](README.ru.md).
@@ -65,3 +67,16 @@ ESBUILD=/path/to/esbuild npm run build   # bundles services/ and settings/hosts.
 npm test                                 # node:test: quoting, validation, collect, containers and capsules (fake engine)
 CTTY_TEST_IMAGE=<image with python3> npm test   # also one run against the real local Docker/Podman
 ```
+
+## Verify a checkout
+
+From the repository root with Node.js 24, run the focused check or the full suite.
+
+```sh
+# Check collection into local branches
+node --test tests/collect.test.mjs
+
+npm test
+```
+
+After editing source files or either README, run `npm install`, then `npm run build` and repeat `npm test`. The build refreshes file sizes and SHA-256 digests in the [manifest](canvastty.plugin.json).
