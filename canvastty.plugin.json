@@ -12,13 +12,13 @@
   "coreFiles": [
     {
       "path": "README.md",
-      "bytes": 8264,
-      "sha256": "8730ea0bf14374def11272b65f5f04ae4b623e3d276c500ffdab5076a87731f5"
+      "bytes": 8843,
+      "sha256": "f315e647d32c585dc237394c3524fe8cd13cac975d786bac8e73117bd6fa5238"
     },
     {
       "path": "README.ru.md",
-      "bytes": 12841,
-      "sha256": "a31ed1bba12585c5a60b90edb4df6c4c75e761621e4c983d43f8f1da156ecda4"
+      "bytes": 13717,
+      "sha256": "80511ebc84683a18a78fdb64bd4477fc797b42006a8eff2e4f2bf53460fd3662"
     },
     {
       "path": "settings/hosts.html",
@@ -118,8 +118,8 @@
       "files": [
         {
           "path": "services/results.mjs",
-          "bytes": 74149,
-          "sha256": "f5e36e96449ce77d5dbf27a85088fccc8a850eeccde096081186565666cf8d70"
+          "bytes": 74181,
+          "sha256": "40d5cbc1a06a24a89d12c8166352e6099143a5e7335330ba402192c52b23b919"
         }
       ]
     }
