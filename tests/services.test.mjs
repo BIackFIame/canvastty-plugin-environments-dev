@@ -40,8 +40,10 @@ test("each environment kind declares honestly what of CanvasTTY's protection it 
   });
 });
 
-test("servers and containers on servers may be chosen for subagents, by server label, capped per server; nothing local", () => {
-  const manifest = JSON.parse(readFileSync(join(root, "canvastty.plugin.json"), "utf8"));
+test("only in the experimental template, servers and containers on servers may be chosen for subagents, by server label, capped per server; nothing local", () => {
+  const published = JSON.parse(readFileSync(join(root, "canvastty.plugin.json"), "utf8"));
+  assert.ok(published.services.every(service => !service.environments?.some(env => env.subagents)));
+  const manifest = JSON.parse(readFileSync(join(root, "scripts/experimental.json"), "utf8"));
   const subagents = Object.fromEntries(manifest.services.flatMap((service) => service.environments ?? []).map((kind) => [kind.kind, kind.subagents]));
   assert.deepEqual(subagents, {
     worktree: undefined,

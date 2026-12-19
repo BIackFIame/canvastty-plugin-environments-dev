@@ -1,8 +1,12 @@
 # CanvasTTY Environments
 
-> **Development build.** For regular installation, use the [main repository](https://github.com/BIackFIame/canvastty-plugin-environments).
+**Install in [CanvasTTY 2.0.0](https://github.com/howdeploy/CanvasTTY/releases/tag/v2.0.0)** · Plugin 0.1.1 · API v2
 
-> **Requires the CanvasTTY core with plugin API v2** (plugin services, launch contributors, session environments, decision hooks, plugin tools and card actions, and the environment `keeps` declaration): the combined development core. This build is incompatible with 1.8.x. CanvasTTY 1.7.0 and earlier do not have these extension points, so installing it there fails the manifest check.
+In **Settings → Plugins**, paste `https://github.com/BIackFIame/canvastty-plugin-environments-dev` and choose **Inspect**. Review the permissions before installing. To start the service, review its native code separately under **Settings → Agents → Extension native code**.
+
+**Development build.** This shares the [main package](https://github.com/BIackFIame/canvastty-plugin-environments) ID. Install only one variant. You can select servers yourself. Delegating a server choice to a subagent requires a custom host.
+
+Some features below require a custom host. The [source template](scripts/experimental.json) preserves these declarations. For local testing, `npm run build -- --experimental` overwrites the manifest for that host. Run `npm run build` to restore the 2.0 package before publishing.
 
 A CanvasTTY plugin (manifest apiVersion 2) that decides **where a card runs** and brings the work home.
 [Русская версия](README.ru.md).
@@ -38,8 +42,6 @@ carries the size and SHA-256 of every file.
 ## Subagents on servers
 
 With a CanvasTTY core that has spawn_agent environments, an orchestrator may start a subagent on one of your servers (SSH server, or Container on a server). It only names a server by the label you gave it in Settings, and sees no address, user, port or folder. Labels that read like an address (an ssh host or user, `user@host`, a dotted host name or IP address, `host:port`, a path) are not offered to agents; such a server stays yours, so give it a plain name to offer it. At most two subagents run on one server over SSH at once, and one container per server. Everything else (network, image, workspace) keeps its default: no network, the image from Settings, a copy of the project. These cards run in normal and CanvasTTY's local hooks and base protection do not reach them, as when you start them yourself.
-
-For CanvasTTY 1.8.x, use the `-18` build of this plugin: its manifest leaves out the `subagents` declaration that older cores do not accept, and servers stay yours only.
 
 ## Limits of this first version
 
@@ -80,3 +82,9 @@ npm test
 ```
 
 After editing source files or either README, run `npm install`, then `npm run build` and repeat `npm test`. The build refreshes file sizes and SHA-256 digests in the [manifest](canvastty.plugin.json).
+
+To run integration checks, point to a local CanvasTTY checkout at tag `v2.0.0`.
+
+```sh
+CANVASTTY_REPO=/path/to/CanvasTTY npm test
+```

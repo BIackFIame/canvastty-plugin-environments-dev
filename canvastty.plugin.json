@@ -1,8 +1,8 @@
 {
   "apiVersion": 2,
   "id": "canvastty-environments",
-  "name": "CanvasTTY Environments",
-  "version": "0.1.0",
+  "name": "CanvasTTY Environments (Dev)",
+  "version": "0.1.1",
   "description": "Where a card runs: its own git worktree, a server over ssh, or a Docker/Podman container here or on a server; Collect changes brings the work home, and capsule checks run a saved check on a snapshot of it.",
   "description.ru": "Где работает окно: в своём git worktree, на сервере по ssh или в контейнере Docker/Podman здесь или на сервере; «Collect changes» забирает работу домой, а проверки в капсуле запускают сохранённую проверку на снимке работы.",
   "author": "CanvasTTY contributors",
@@ -12,13 +12,13 @@
   "coreFiles": [
     {
       "path": "README.md",
-      "bytes": 8843,
-      "sha256": "f315e647d32c585dc237394c3524fe8cd13cac975d786bac8e73117bd6fa5238"
+      "bytes": 9206,
+      "sha256": "e9c771daa3abd0437c045878d9bbee72d1869fa1fa2bde34b46720f93c3b2a0d"
     },
     {
       "path": "README.ru.md",
-      "bytes": 13717,
-      "sha256": "80511ebc84683a18a78fdb64bd4477fc797b42006a8eff2e4f2bf53460fd3662"
+      "bytes": 14215,
+      "sha256": "e34bad056ae5b06f59749c37923bedf56acff52b0eacb2ed349497eb4791e809"
     },
     {
       "path": "settings/hosts.html",
@@ -173,13 +173,6 @@
           ],
           "keeps": {
             "isolated": true
-          },
-          "subagents": {
-            "maxParallel": 2,
-            "fields": [
-              "host"
-            ],
-            "capBy": "host"
           }
         }
       ]
@@ -285,13 +278,6 @@
           "keeps": {
             "isolated": true,
             "confines": true
-          },
-          "subagents": {
-            "maxParallel": 1,
-            "fields": [
-              "host"
-            ],
-            "capBy": "host"
           }
         }
       ]
@@ -405,5 +391,9 @@
       }
     }
   ],
-  "settingsContribution": "settings"
+  "settingsContribution": "settings",
+  "platforms": [
+    "canvastty"
+  ],
+  "minHostVersion": "2.0.0"
 }

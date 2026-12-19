@@ -21,7 +21,9 @@ execFileSync(esbuild, ["src/ui/hosts-page.mjs", "--bundle", "--platform=browser"
   "--outfile=settings/hosts.js", `--banner:js=${banner}`, "--log-level=warning"], { cwd: root, stdio: "inherit" });
 
 const manifestPath = join(root, "canvastty.plugin.json");
-const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+// Keep capabilities for custom cores in the source template. The published package targets CanvasTTY 2.0.
+const source = JSON.parse(readFileSync(join(root, "scripts/experimental.json"), "utf8"));
+const manifest = process.argv.includes("--experimental") ? source : forRelease(source);
 const stamp = (file) => {
   const bytes = readFileSync(join(root, file.path));
   return { path: file.path, bytes: bytes.length, sha256: createHash("sha256").update(bytes).digest("hex") };
@@ -30,3 +32,10 @@ manifest.coreFiles = manifest.coreFiles.map(stamp);
 manifest.modules = manifest.modules.map((module) => ({ ...module, files: module.files.map(stamp) }));
 writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
 console.log("built services/, settings/hosts.js and stamped canvastty.plugin.json");
+
+function forRelease(manifest) {
+  for (const service of manifest.services) {
+    for (const environment of service.environments ?? []) delete environment.subagents;
+  }
+  return manifest;
+}
