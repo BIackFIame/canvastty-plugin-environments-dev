@@ -1,13 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
+
+- Target CanvasTTY 2.0.0, declare the CanvasTTY platform and document installation and integration checks.
+- You can select servers yourself. Delegating a server choice to a subagent requires a custom host.
+
+## Earlier development notes
 
 ### Subagents on servers
 
 - ssh-host and remote-container declare `subagents` with `host` settable and the cap per server (`capBy: "host"`; two subagents per server over SSH, one container per server). Needs a core with spawn_agent environments and per-server caps; the `-18` build leaves the declaration out for CanvasTTY 1.8.x.
 - Both services answer `canvastty.environment.choices` with the configured servers' labels only; a label that reads like an address is left out.
-
-Requires the CanvasTTY core with plugin API v2 and the environment `keeps` declaration: the upcoming release after 1.7.0.
 
 ### What you'll notice
 

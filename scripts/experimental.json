@@ -1,0 +1,393 @@
+{
+  "apiVersion": 2,
+  "id": "canvastty-environments",
+  "name": "CanvasTTY Environments (Dev)",
+  "version": "0.1.1",
+  "description": "Where a card runs: its own git worktree, a server over ssh, or a Docker/Podman container here or on a server; Collect changes brings the work home, and capsule checks run a saved check on a snapshot of it.",
+  "description.ru": "Где работает окно: в своём git worktree, на сервере по ssh или в контейнере Docker/Podman здесь или на сервере; «Collect changes» забирает работу домой, а проверки в капсуле запускают сохранённую проверку на снимке работы.",
+  "author": "CanvasTTY contributors",
+  "permissions": [
+    "storage"
+  ],
+  "coreFiles": [
+    {
+      "path": "README.md"
+    },
+    {
+      "path": "README.ru.md"
+    },
+    {
+      "path": "settings/hosts.html"
+    },
+    {
+      "path": "settings/hosts.js"
+    },
+    {
+      "path": "settings/hosts.css"
+    }
+  ],
+  "modules": [
+    {
+      "id": "worktree",
+      "title": "Git worktree",
+      "description": "Runs a card in its own git worktree (a branch in its own folder, in the plugin's data folder); removed on close unless you keep it.",
+      "defaultSelected": true,
+      "permissions": [
+        "environment:provide"
+      ],
+      "files": [
+        {
+          "path": "services/worktree.mjs"
+        }
+      ]
+    },
+    {
+      "id": "ssh-host",
+      "title": "SSH server",
+      "description": "Runs a card on a server you configure (label, ssh alias or host, user, folder mapping) through your own ssh config and agent. No keys are stored.",
+      "defaultSelected": true,
+      "permissions": [
+        "environment:provide",
+        "storage"
+      ],
+      "files": [
+        {
+          "path": "services/ssh-host.mjs"
+        }
+      ]
+    },
+    {
+      "id": "container",
+      "title": "Container",
+      "description": "Runs a card in a Docker or Podman container here: an existing image, /workspace = an owned copy or the project, no network by default, read-only root, no capabilities, limits checked from inside; restore restarts it.",
+      "defaultSelected": false,
+      "permissions": [
+        "environment:provide",
+        "storage"
+      ],
+      "files": [
+        {
+          "path": "services/container.mjs"
+        }
+      ]
+    },
+    {
+      "id": "remote-container",
+      "title": "Container on a server",
+      "description": "The same container on a server from the ssh-host settings (Podman by default), created, checked and started over ssh. Nothing from this computer is forwarded into it.",
+      "defaultSelected": false,
+      "permissions": [
+        "environment:provide",
+        "storage"
+      ],
+      "files": [
+        {
+          "path": "services/remote-container.mjs"
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "title": "Collect changes and capsule checks",
+      "description": "Collect changes brings a worktree, server or container card's work home as a local branch; capsule checks run the saved check on a snapshot in an isolated container and apply a passed one as a branch.",
+      "defaultSelected": true,
+      "permissions": [
+        "tools:agents",
+        "cards:decorate",
+        "sessions:events",
+        "storage"
+      ],
+      "files": [
+        {
+          "path": "services/results.mjs"
+        }
+      ]
+    }
+  ],
+  "services": [
+    {
+      "id": "worktree",
+      "title": "Git worktree",
+      "description": "Creates, reopens and removes git worktrees for cards started in this environment.",
+      "entry": "services/worktree.mjs",
+      "module": "worktree",
+      "environments": [
+        {
+          "kind": "worktree",
+          "label": "Git worktree",
+          "description": "A branch in its own folder; the project folder stays untouched.",
+          "fields": [
+            {
+              "key": "branch",
+              "label": "Branch (empty: canvastty/<card>)",
+              "kind": "text",
+              "default": "",
+              "maxLength": 80
+            }
+          ],
+          "keeps": {
+            "launch": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "ssh-host",
+      "title": "SSH server",
+      "description": "Runs cards on a configured server over ssh; checks the server is reachable before starting and on restore.",
+      "entry": "services/ssh-host.mjs",
+      "module": "ssh-host",
+      "environments": [
+        {
+          "kind": "ssh-host",
+          "label": "SSH server",
+          "description": "Runs on a server from the plugin's settings, in the folder mapped to this project.",
+          "fields": [
+            {
+              "key": "host",
+              "label": "Server (empty: the first one)",
+              "kind": "text",
+              "default": "",
+              "maxLength": 40
+            }
+          ],
+          "keeps": {
+            "isolated": true
+          },
+          "subagents": {
+            "maxParallel": 2,
+            "fields": [
+              "host"
+            ],
+            "capBy": "host"
+          }
+        }
+      ]
+    },
+    {
+      "id": "container",
+      "title": "Container",
+      "description": "Creates, checks, restarts and removes a local Docker or Podman container for cards started in it.",
+      "entry": "services/container.mjs",
+      "module": "container",
+      "environments": [
+        {
+          "kind": "container",
+          "label": "Container",
+          "description": "A Docker or Podman container on this computer; /workspace is a copy of the project or the project itself.",
+          "fields": [
+            {
+              "key": "workspace",
+              "label": "Workspace",
+              "kind": "select",
+              "options": [
+                {
+                  "value": "copy",
+                  "label": "A copy (git worktree; Collect changes brings it home)"
+                },
+                {
+                  "value": "project",
+                  "label": "The project folder itself"
+                }
+              ],
+              "default": "copy"
+            },
+            {
+              "key": "network",
+              "label": "Allow network (bridge)",
+              "kind": "boolean",
+              "default": false
+            },
+            {
+              "key": "image",
+              "label": "Image (empty: from Settings)",
+              "kind": "text",
+              "default": "",
+              "maxLength": 200
+            }
+          ],
+          "keeps": {
+            "isolated": true,
+            "confines": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "remote-container",
+      "title": "Container on a server",
+      "description": "Creates, checks, restarts and removes a container on a configured server over ssh.",
+      "entry": "services/remote-container.mjs",
+      "module": "remote-container",
+      "environments": [
+        {
+          "kind": "remote-container",
+          "label": "Container on a server",
+          "description": "A container on a server from Settings, in the folder mapped to this project (or a copy of it).",
+          "fields": [
+            {
+              "key": "host",
+              "label": "Server (empty: the first one)",
+              "kind": "text",
+              "default": "",
+              "maxLength": 40
+            },
+            {
+              "key": "workspace",
+              "label": "Workspace",
+              "kind": "select",
+              "options": [
+                {
+                  "value": "copy",
+                  "label": "A copy (git worktree; Collect changes brings it home)"
+                },
+                {
+                  "value": "project",
+                  "label": "The project folder itself"
+                }
+              ],
+              "default": "copy"
+            },
+            {
+              "key": "network",
+              "label": "Allow network (bridge)",
+              "kind": "boolean",
+              "default": false
+            },
+            {
+              "key": "image",
+              "label": "Image (empty: from Settings)",
+              "kind": "text",
+              "default": "",
+              "maxLength": 200
+            }
+          ],
+          "keeps": {
+            "isolated": true,
+            "confines": true
+          },
+          "subagents": {
+            "maxParallel": 1,
+            "fields": [
+              "host"
+            ],
+            "capBy": "host"
+          }
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "title": "Collect changes and capsule checks",
+      "description": "Brings a card's changes home as a local branch; runs the saved check on a snapshot in an isolated container.",
+      "entry": "services/results.mjs",
+      "module": "results",
+      "tools": [
+        {
+          "name": "collect",
+          "description": "Bring the changes of one of your subagents (or your own card) that runs in a worktree, on an ssh server or in a container home as a new local branch canvastty/<id>-<title>. Credential files are left out; nothing is merged and the current branch is not touched. Collect each finished subagent, then merge the branches.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sessionId": {
+                "type": "string",
+                "description": "A subagent of yours; omit for your own card."
+              }
+            },
+            "additionalProperties": false
+          },
+          "roles": [
+            "orchestrator"
+          ]
+        },
+        {
+          "name": "capsule",
+          "description": "Capsule checks on your own card or one of your subagents that works on this computer (worktree, container or the project folder): action run (default) snapshots its working tree and runs the check command from the plugin's settings in an isolated container without network, answering pass/fail and the log tail (or 'running' after 13 s; then call with action result); action apply turns a passed snapshot into a new local branch canvastty/<id>-<title>-checked. Nothing is merged and the current branch is not touched.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "action": {
+                "type": "string",
+                "enum": [
+                  "run",
+                  "result",
+                  "apply"
+                ]
+              },
+              "sessionId": {
+                "type": "string",
+                "description": "A subagent of yours; omit for your own card."
+              }
+            },
+            "additionalProperties": false
+          },
+          "roles": [
+            "orchestrator"
+          ]
+        }
+      ],
+      "cardActions": [
+        {
+          "id": "collect-changes",
+          "title": "Collect changes",
+          "when": {
+            "environmentKinds": [
+              "worktree",
+              "ssh-host",
+              "container",
+              "remote-container"
+            ]
+          }
+        },
+        {
+          "id": "capsule-check",
+          "title": "Run checks in a capsule",
+          "when": {
+            "environmentKinds": [
+              "worktree",
+              "container"
+            ]
+          }
+        },
+        {
+          "id": "capsule-result",
+          "title": "Show check result",
+          "when": {
+            "environmentKinds": [
+              "worktree",
+              "container"
+            ]
+          }
+        },
+        {
+          "id": "capsule-apply",
+          "title": "Apply checked snapshot",
+          "when": {
+            "environmentKinds": [
+              "worktree",
+              "container"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "contributions": [
+    {
+      "id": "settings",
+      "kind": "canvas-app",
+      "title": "Settings",
+      "description": "Servers and folder mappings (ssh-host, containers on a server), and container settings (engine, image, limits, check command).",
+      "entry": "settings/hosts.html",
+      "defaultSize": {
+        "width": 720,
+        "height": 620
+      }
+    }
+  ],
+  "settingsContribution": "settings",
+  "platforms": [
+    "canvastty"
+  ],
+  "minHostVersion": "2.0.0"
+}
